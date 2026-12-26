@@ -2,7 +2,7 @@ LAKSHYA — Your Goals. Your Actions. Your Progress. An AI-powered personal prod
 
 Full Description & Key Uses (Website / README / Pitch)
 
-LAKSHYA (लक्ष्य / ಲಕ್ಷ್ಯ — goal, aim, or objective) is an AI-powered personal life-execution system built to help individuals turn big ambitions into consistent daily progress. Unlike simple to-do lists, LAKSHYA connects every daily action directly back to your long-term goals and gives you an intelligent, supportive productivity coach.
+LAKSHYA (ಲಕ್ಷ್ಯ — goal, aim, or objective) is an AI-powered personal life-execution system built to help individuals turn big ambitions into consistent daily progress. Unlike simple to-do lists, LAKSHYA connects every daily action directly back to your long-term goals and gives you an intelligent, supportive productivity coach.
 
 What You Can Use LAKSHYA For
 Plan Your Whole Life with the 9×9 Mandala System
