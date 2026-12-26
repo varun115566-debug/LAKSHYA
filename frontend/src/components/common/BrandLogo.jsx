@@ -1,17 +1,17 @@
 export function BrandLogo({ showTagline = false, size = 'md' }) {
-  const iconSize = size === 'lg' ? 'h-10 w-10' : 'h-8 w-8';
+  const iconSize = size === 'lg' ? 'h-12 w-12' : 'h-9 w-9';
   const titleSize = size === 'lg' ? 'text-xl' : 'text-base';
 
   return (
     <div className="flex items-center gap-2.5">
       <div
-        className={`${iconSize} flex shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm`}
+        className={`${iconSize} flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700`}
       >
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="8.5" strokeOpacity="0.45" />
-          <circle cx="12" cy="12" r="4.5" />
-          <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
-        </svg>
+        <img
+          src="/lakshya-logo.jpg"
+          alt="LAKSHYA logo"
+          className="h-full w-full object-contain"
+        />
       </div>
       <div className="min-w-0">
         <p className={`${titleSize} font-bold tracking-tight text-slate-900 dark:text-white`}>

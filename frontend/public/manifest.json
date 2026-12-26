@@ -1,0 +1,17 @@
+{
+  "name": "LAKSHYA — Your Goals. Your Actions. Your Progress.",
+  "short_name": "LAKSHYA",
+  "description": "AI-powered personal productivity and life-execution platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/lakshya-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
