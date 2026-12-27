@@ -147,13 +147,17 @@ def send_web_push(
     except ImportError:
         return (False, "pywebpush is not installed on the backend.", False)
 
+    subject = cfg.vapid_subject.strip() or "mailto:notifications@lakshya.app"
+    if not subject.startswith(("mailto:", "https://")):
+        subject = f"mailto:{subject}"
+
     payload = json.dumps({"title": title, "body": body, "url": url})
     try:
         webpush(
             subscription_info=subscription_info,
             data=payload,
             vapid_private_key=cfg.vapid_private_key.strip(),
-            vapid_claims={"sub": cfg.vapid_subject.strip() or "mailto:notifications@lakshya.app"},
+            vapid_claims={"sub": subject},
             ttl=3600,
         )
         return (True, None, False)
