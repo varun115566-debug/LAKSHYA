@@ -156,5 +156,6 @@ export const api = {
     request('/calendar/device-tokens', { method: 'POST', token, body: payload }),
   // Free Web Push (VAPID)
   getPushConfig: () => request('/notifications/push/config'),
+  getPushStatus: (token) => request('/notifications/push/status', { token }),
   sendTestPush: (token) => request('/notifications/push/test', { method: 'POST', token }),
 };

@@ -44,6 +44,7 @@ export function SettingsPage() {
   const [creatingCat, setCreatingCat] = useState(false);
 
   const [pushStatus, setPushStatus] = useState('');
+  const [pushInfo, setPushInfo] = useState(null);
   const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
@@ -73,9 +74,20 @@ export function SettingsPage() {
     }
   }, [accessToken]);
 
+  const loadPushInfo = useCallback(async () => {
+    if (!accessToken) return;
+    try {
+      const info = await api.getPushStatus(accessToken);
+      setPushInfo(info);
+    } catch {
+      // Ignore quietly if offline
+    }
+  }, [accessToken]);
+
   useEffect(() => {
     loadCategories();
-  }, [loadCategories]);
+    loadPushInfo();
+  }, [loadCategories, loadPushInfo]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -83,7 +95,7 @@ export function SettingsPage() {
     setProfileStatus('');
     try {
       await api.updateProfile(accessToken, { full_name: fullName, timezone, bio });
-      await refreshWorkspace();
+      await Promise.all([refreshWorkspace(), loadPushInfo()]);
       setProfileStatus('Profile saved.');
     } catch (err) {
       setProfileStatus(`Error: ${err.message}`);
@@ -105,7 +117,7 @@ export function SettingsPage() {
         ai_suggestions_enabled: aiSuggestionsEnabled,
       });
       setThemeMode(theme);
-      await refreshWorkspace();
+      await Promise.all([refreshWorkspace(), loadPushInfo()]);
       setPrefsStatus('Preferences saved.');
     } catch (err) {
       setPrefsStatus(`Error: ${err.message}`);
@@ -153,7 +165,7 @@ export function SettingsPage() {
       await subscribeDeviceForPush(accessToken);
       setPushNotifications(true);
       await api.updatePreferences(accessToken, { push_notifications: true });
-      await refreshWorkspace();
+      await Promise.all([refreshWorkspace(), loadPushInfo()]);
       setPushStatus('Push notifications enabled on this device!');
     } catch (err) {
       setPushStatus(`Error: ${err.message}`);
@@ -358,6 +370,35 @@ export function SettingsPage() {
             </button>
           </div>
         </div>
+
+        {pushInfo && (
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/60 sm:grid-cols-4">
+            <div>
+              <p className="text-slate-500 dark:text-slate-400">Saved Timezone</p>
+              <p className="font-semibold text-slate-900 dark:text-white">
+                {pushInfo.timezone} ({pushInfo.local_time_now})
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-500 dark:text-slate-400">Saved Time</p>
+              <p className="font-semibold text-slate-900 dark:text-white">
+                {pushInfo.reminder_time || 'Not set'} · {pushInfo.push_enabled ? 'ON' : 'OFF'}
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-500 dark:text-slate-400">Devices / Sent Today</p>
+              <p className="font-semibold text-slate-900 dark:text-white">
+                {pushInfo.active_devices} device(s) · {pushInfo.sent_today ? 'Sent' : 'Waiting'}
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-500 dark:text-slate-400">Next Top Task</p>
+              <p className="truncate font-semibold text-slate-900 dark:text-white">
+                {pushInfo.top_task_title || 'No pending tasks'}
+              </p>
+            </div>
+          </div>
+        )}
 
         {!isWebPushSupported() && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
