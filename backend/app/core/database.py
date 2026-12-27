@@ -132,3 +132,22 @@ class SupabaseRestClient:
         response = await self._request("DELETE", table, params=params)
         rows = response.json() if response.content else []
         return bool(rows)
+
+
+def create_service_role_client(settings: Optional[Settings] = None) -> SupabaseRestClient:
+    """Backend-only admin client using SUPABASE_SERVICE_ROLE_KEY for scheduled cron jobs.
+
+    NEVER expose the service-role key to frontend code or user-facing responses.
+    """
+    cfg = settings or get_settings()
+    if not cfg.supabase_configured or not cfg.supabase_service_role_key.strip():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "SUPABASE_SERVICE_ROLE_KEY is required on the backend to run scheduled "
+                "push notification dispatch across users."
+            ),
+        )
+    client = SupabaseRestClient(access_token=cfg.supabase_service_role_key.strip(), settings=cfg)
+    client._headers["apikey"] = cfg.supabase_service_role_key.strip()
+    return client

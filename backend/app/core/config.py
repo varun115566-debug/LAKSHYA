@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     # Production safeguard: max AI generation requests per user per UTC day
     ai_daily_limit_per_user: int = 30
 
+    # Web Push (VAPID) — 100% free push notifications for Web/PWA & mobile Home Screen
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:notifications@lakshya.app"
+    # Secret header (X-Cron-Secret) required by POST /api/v1/notifications/cron/dispatch
+    cron_secret: str = ""
+
+    @property
+    def web_push_configured(self) -> bool:
+        return bool(self.vapid_public_key.strip() and self.vapid_private_key.strip())
+
     @property
     def cors_origin_list(self) -> List[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

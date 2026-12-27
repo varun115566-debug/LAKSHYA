@@ -152,4 +152,9 @@ export const api = {
   listNotifications: (token) => request('/calendar/notifications', { token }),
   markNotificationRead: (token, notificationId) =>
     request(`/calendar/notifications/${notificationId}/read`, { method: 'POST', token }),
+  registerDeviceToken: (token, payload) =>
+    request('/calendar/device-tokens', { method: 'POST', token, body: payload }),
+  // Free Web Push (VAPID)
+  getPushConfig: () => request('/notifications/push/config'),
+  sendTestPush: (token) => request('/notifications/push/test', { method: 'POST', token }),
 };

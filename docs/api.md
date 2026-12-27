@@ -121,3 +121,8 @@ All OpenAI calls run exclusively inside FastAPI (`OPENAI_API_KEY` stays in `back
 - `POST /calendar/reminders/dispatch` — promotes due scheduled reminders into `notification_logs`.
 - `GET /calendar/notifications`, `POST /calendar/notifications/{id}/read` — view and mark in-app notifications read.
 - `POST /calendar/device-tokens` — register Firebase Cloud Messaging (FCM) device tokens (ready for Phase 7 push notifications).
+
+### Free Web Push & Smart Daily Focus Notifications
+- `GET /notifications/push/config` — returns `{ configured, vapid_public_key }` (public key only; never exposes private keys).
+- `POST /notifications/push/test` *(Protected)* — sends an immediate push notification to the signed-in user featuring their highest-priority shortest-deadline task.
+- `POST /notifications/cron/dispatch` *(Header: `X-Cron-Secret`)* — checks all users with `push_notifications = true`, sends one daily focus push per user at their chosen `daily_plan_reminder_time` (in their own timezone), and dispatches any due `reminders`.

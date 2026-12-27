@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Lock, Plus, Save, Trash2 } from 'lucide-react';
+import { BellRing, Lock, Plus, Save, Send, Trash2 } from 'lucide-react';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { api } from '../services/apiClient';
 import { COMMON_TIMEZONES } from '../utils/dateUtils';
+import { isWebPushSupported, subscribeDeviceForPush } from '../utils/pushNotifications';
 
 const COLOR_PRESETS = [
   '#4F46E5',
@@ -41,6 +42,9 @@ export function SettingsPage() {
   const [newCatColor, setNewCatColor] = useState('#4F46E5');
   const [catError, setCatError] = useState('');
   const [creatingCat, setCreatingCat] = useState(false);
+
+  const [pushStatus, setPushStatus] = useState('');
+  const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
     if (!workspace) return;
@@ -139,6 +143,35 @@ export function SettingsPage() {
       await refreshWorkspace();
     } catch (err) {
       setCatError(err.message || 'Failed to delete category.');
+    }
+  };
+
+  const handleEnablePush = async () => {
+    setPushBusy(true);
+    setPushStatus('');
+    try {
+      await subscribeDeviceForPush(accessToken);
+      setPushNotifications(true);
+      await api.updatePreferences(accessToken, { push_notifications: true });
+      await refreshWorkspace();
+      setPushStatus('Push notifications enabled on this device!');
+    } catch (err) {
+      setPushStatus(`Error: ${err.message}`);
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleTestPush = async () => {
+    setPushBusy(true);
+    setPushStatus('');
+    try {
+      const res = await api.sendTestPush(accessToken);
+      setPushStatus(`Test notification sent: ${res.body}`);
+    } catch (err) {
+      setPushStatus(`Error: ${err.message}`);
+    } finally {
+      setPushBusy(false);
     }
   };
 
@@ -286,6 +319,56 @@ export function SettingsPage() {
           </div>
         </form>
       </div>
+
+      {/* Smart Daily Focus Push Notifications */}
+      <section className="lakshya-card space-y-3 p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <BellRing className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                Smart Daily Push Notification
+              </h3>
+            </div>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Every day at your chosen reminder time (<strong>{dailyReminderTime}</strong> in{' '}
+              <strong>{timezone}</strong>), LAKSHYA sends you a free push notification with your{' '}
+              <strong>highest-priority task with the shortest deadline</strong>.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={pushBusy || !isWebPushSupported()}
+              onClick={handleEnablePush}
+              className="lakshya-btn-primary py-2 text-xs"
+            >
+              <BellRing className="h-3.5 w-3.5" />
+              Enable on This Device
+            </button>
+            <button
+              type="button"
+              disabled={pushBusy || !isWebPushSupported()}
+              onClick={handleTestPush}
+              className="lakshya-btn-secondary py-2 text-xs"
+            >
+              <Send className="h-3.5 w-3.5" />
+              Send Test (Top Task)
+            </button>
+          </div>
+        </div>
+
+        {!isWebPushSupported() && (
+          <p className="text-xs text-amber-600 dark:text-amber-400">
+            Web Push is not supported in this browser. On iPhone, add LAKSHYA to your Home Screen
+            first (iOS 16.4+).
+          </p>
+        )}
+        {pushStatus && (
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">{pushStatus}</p>
+        )}
+      </section>
 
       {/* Categories Manager */}
       <section className="lakshya-card p-6">
