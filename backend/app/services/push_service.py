@@ -172,8 +172,11 @@ async def send_push_to_user_tokens(
     body: str,
     url: str = "/tasks",
     settings: Optional[Settings] = None,
-) -> Tuple[int, int]:
-    """Send a Web Push notification to all active web push tokens for a user."""
+) -> Tuple[int, int, Optional[str]]:
+    """Send a Web Push notification to all active web push tokens for a user.
+
+    Returns (sent_count, failed_count, last_error_message).
+    """
     tokens = await db.select(
         "device_tokens",
         params={
@@ -183,10 +186,14 @@ async def send_push_to_user_tokens(
             "select": "*",
         },
     )
+    if not tokens:
+        return 0, 0, None
+
     sent = 0
     failed = 0
+    last_error: Optional[str] = None
     for row in tokens:
-        ok, _err, deactivate = send_web_push(
+        ok, err, deactivate = send_web_push(
             str(row.get("token") or ""),
             title=title,
             body=body,
@@ -197,13 +204,14 @@ async def send_push_to_user_tokens(
             sent += 1
         else:
             failed += 1
+            last_error = err
             if deactivate:
                 await db.update(
                     "device_tokens",
                     params={"id": f"eq.{row['id']}", "user_id": f"eq.{user_id}"},
                     payload={"is_active": False},
                 )
-    return sent, failed
+    return sent, failed, last_error
 
 
 async def dispatch_scheduled_pushes_for_all_users(
@@ -258,7 +266,7 @@ async def dispatch_scheduled_pushes_for_all_users(
                 top_task = pick_top_priority_urgent_task(tasks)
                 if top_task:
                     title, body = format_focus_notification(top_task, tz_name)
-                    sent_count, _failed = await send_push_to_user_tokens(
+                    sent_count, _failed, _err = await send_push_to_user_tokens(
                         admin_db, user_id, title, body, url="/tasks", settings=cfg
                     )
                     if sent_count > 0:
@@ -288,7 +296,7 @@ async def dispatch_scheduled_pushes_for_all_users(
         for rem in due_rems:
             title = "LAKSHYA Reminder"
             body = str(rem.get("message") or "Check your schedule in LAKSHYA.")
-            sent_count, _failed = await send_push_to_user_tokens(
+            sent_count, _failed, _err = await send_push_to_user_tokens(
                 admin_db, user_id, title, body, url="/calendar", settings=cfg
             )
             await admin_db.insert(

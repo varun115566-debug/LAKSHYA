@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.core.config import Settings, get_settings
-from app.core.database import SupabaseRestClient, create_service_role_client
+from app.core.database import SupabaseRequestError, SupabaseRestClient, create_service_role_client
 from app.middleware.auth import AuthenticatedUser, get_current_user
 from app.repositories.task_repository import TaskRepository
 from app.repositories.user_repository import UserRepository
@@ -51,7 +51,7 @@ async def send_test_push(
 
     top_task = pick_top_priority_urgent_task(tasks)
     title, body = format_focus_notification(top_task, tz_name)
-    sent, failed = await send_push_to_user_tokens(
+    sent, failed, last_error = await send_push_to_user_tokens(
         db,
         current_user.id,
         title=title,
@@ -60,9 +60,14 @@ async def send_test_push(
         settings=settings,
     )
     if sent == 0:
+        if failed > 0:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Push delivery failed: {last_error or 'Unknown push error'}",
+            )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No active push subscription found on this account. Click Enable Push Notifications first.",
+            detail="No active push subscription found on this account. Click Enable on This Device first.",
         )
     return {"sent": sent, "failed": failed, "title": title, "body": body}
 
@@ -86,4 +91,10 @@ async def cron_dispatch_notifications(
         )
 
     admin_db = create_service_role_client(settings=settings)
-    return await dispatch_scheduled_pushes_for_all_users(admin_db, settings=settings)
+    try:
+        return await dispatch_scheduled_pushes_for_all_users(admin_db, settings=settings)
+    except SupabaseRequestError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Scheduled dispatch database error ({exc.status_code}): {exc.message}",
+        ) from exc

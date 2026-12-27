@@ -137,10 +137,12 @@ class SupabaseRestClient:
 def create_service_role_client(settings: Optional[Settings] = None) -> SupabaseRestClient:
     """Backend-only admin client using SUPABASE_SERVICE_ROLE_KEY for scheduled cron jobs.
 
-    NEVER expose the service-role key to frontend code or user-facing responses.
+    Supports both legacy JWT `service_role` keys (eyJ...) and modern Supabase
+    Secret API keys (sb_secret_...). NEVER expose this key to frontend code.
     """
     cfg = settings or get_settings()
-    if not cfg.supabase_configured or not cfg.supabase_service_role_key.strip():
+    secret_key = cfg.supabase_service_role_key.strip()
+    if not cfg.supabase_configured or not secret_key:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
@@ -148,6 +150,9 @@ def create_service_role_client(settings: Optional[Settings] = None) -> SupabaseR
                 "push notification dispatch across users."
             ),
         )
-    client = SupabaseRestClient(access_token=cfg.supabase_service_role_key.strip(), settings=cfg)
-    client._headers["apikey"] = cfg.supabase_service_role_key.strip()
+    client = SupabaseRestClient(access_token=secret_key, settings=cfg)
+    client._headers["apikey"] = secret_key
+    # Modern sb_secret_* keys are NOT JWTs; PostgREST rejects them in Authorization: Bearer.
+    if secret_key.startswith("sb_secret_"):
+        client._headers.pop("Authorization", None)
     return client
