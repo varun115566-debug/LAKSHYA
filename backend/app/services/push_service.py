@@ -237,29 +237,49 @@ async def dispatch_scheduled_pushes_for_all_users(
     focus_sent = 0
     reminders_sent = 0
     users_checked = 0
+    diagnostics: List[Dict[str, Any]] = []
+
+    now_pg = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     for pref in prefs_rows:
         user_id = str(pref["user_id"])
         users_checked += 1
         tz_name = tz_by_user.get(user_id, "UTC")
         tz = _safe_tz(tz_name)
-        local_today_start_utc = now.astimezone(tz).replace(
-            hour=0, minute=0, second=0, microsecond=0
-        ).astimezone(timezone.utc)
+        local_now = now.astimezone(tz)
+        local_today_start_pg = (
+            local_now.replace(hour=0, minute=0, second=0, microsecond=0)
+            .astimezone(timezone.utc)
+            .strftime("%Y-%m-%dT%H:%M:%SZ")
+        )
 
         # 1. Smart Daily Focus Push (at user's chosen daily_plan_reminder_time, max 1/day)
         reminder_time = pref.get("daily_plan_reminder_time")
-        if is_in_reminder_window(now, tz_name, reminder_time, window_minutes=15):
+        in_window = is_in_reminder_window(now, tz_name, reminder_time, window_minutes=15)
+        diag: Dict[str, Any] = {
+            "timezone": tz_name,
+            "local_time": local_now.strftime("%H:%M"),
+            "reminder_time": str(reminder_time or ""),
+            "in_window": in_window,
+            "already_sent_today": False,
+            "has_active_task": False,
+            "push_sent": 0,
+            "push_failed": 0,
+        }
+
+        if in_window:
             existing_logs = await admin_db.select(
                 "notification_logs",
                 params={
                     "user_id": f"eq.{user_id}",
                     "title": f"eq.{DAILY_FOCUS_TITLE}",
-                    "sent_at": f"gte.{local_today_start_utc.isoformat()}",
+                    "sent_at": f"gte.{local_today_start_pg}",
                     "select": "id",
                 },
             )
-            if not existing_logs:
+            if existing_logs:
+                diag["already_sent_today"] = True
+            else:
                 tasks = await admin_db.select(
                     "tasks",
                     params={
@@ -268,11 +288,16 @@ async def dispatch_scheduled_pushes_for_all_users(
                     },
                 )
                 top_task = pick_top_priority_urgent_task(tasks)
+                diag["has_active_task"] = bool(top_task)
                 if top_task:
                     title, body = format_focus_notification(top_task, tz_name)
-                    sent_count, _failed, _err = await send_push_to_user_tokens(
+                    sent_count, failed_count, last_err = await send_push_to_user_tokens(
                         admin_db, user_id, title, body, url="/tasks", settings=cfg
                     )
+                    diag["push_sent"] = sent_count
+                    diag["push_failed"] = failed_count
+                    if last_err:
+                        diag["last_error"] = last_err
                     if sent_count > 0:
                         await admin_db.insert(
                             "notification_logs",
@@ -282,10 +307,12 @@ async def dispatch_scheduled_pushes_for_all_users(
                                 "title": title,
                                 "body": body,
                                 "status": "sent",
-                                "sent_at": now.isoformat(),
+                                "sent_at": now_pg,
                             },
                         )
                         focus_sent += 1
+
+        diagnostics.append(diag)
 
         # 2. Due scheduled reminders for this user
         due_rems = await admin_db.select(
@@ -293,7 +320,7 @@ async def dispatch_scheduled_pushes_for_all_users(
             params={
                 "user_id": f"eq.{user_id}",
                 "status": "eq.scheduled",
-                "remind_at": f"lte.{now.isoformat()}",
+                "remind_at": f"lte.{now_pg}",
                 "select": "*",
             },
         )
@@ -312,7 +339,7 @@ async def dispatch_scheduled_pushes_for_all_users(
                     "title": title,
                     "body": body,
                     "status": "sent",
-                    "sent_at": now.isoformat(),
+                    "sent_at": now_pg,
                 },
             )
             await admin_db.update(
@@ -327,5 +354,6 @@ async def dispatch_scheduled_pushes_for_all_users(
         "users_checked": users_checked,
         "daily_focus_pushes_sent": focus_sent,
         "reminder_pushes_sent": reminders_sent,
-        "timestamp": now.isoformat(),
+        "timestamp": now_pg,
+        "diagnostics": diagnostics,
     }
