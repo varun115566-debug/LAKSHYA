@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { useAuth } from '../context/AuthContext';
+import { QuickDateModal } from '../features/calendar/QuickDateModal';
 import { api } from '../services/apiClient';
 
 const EVENT_COLORS = {
@@ -44,6 +45,9 @@ export function CalendarPage() {
   const [reminders, setReminders] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [goals, setGoals] = useState([]);
+  const [selectedDateIso, setSelectedDateIso] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
@@ -87,16 +91,20 @@ export function CalendarPage() {
     setError('');
     try {
       await api.dispatchDueReminders(accessToken).catch(() => null);
-      const [evRes, remRes, notifRes, taskRes] = await Promise.all([
+      const [evRes, remRes, notifRes, taskRes, catRes, goalRes] = await Promise.all([
         api.getCalendarEvents(accessToken, toIsoDate(range.start), toIsoDate(range.end)),
         api.listReminders(accessToken),
         api.listNotifications(accessToken),
         api.listTasks(accessToken, { view: 'all' }),
+        api.listCategories(accessToken),
+        api.listGoals(accessToken),
       ]);
       setEvents(evRes.events || []);
       setReminders(remRes || []);
       setNotifications(notifRes || []);
       setTasks(taskRes.tasks || []);
+      setCategories(catRes || []);
+      setGoals(goalRes.goals || []);
     } catch (err) {
       setError(err.message || 'Failed to load calendar.');
     } finally {
@@ -200,7 +208,7 @@ export function CalendarPage() {
             </h2>
           </div>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Tasks, recurring habits, deadlines, and scheduled reminders in one view.
+            Tap any date to add a task or note — tasks, habits, and reminders in one view.
           </p>
         </div>
 
@@ -287,7 +295,17 @@ export function CalendarPage() {
               return (
                 <div
                   key={iso}
-                  className={`rounded-xl border p-2 ${
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedDateIso(iso)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedDateIso(iso);
+                    }
+                  }}
+                  aria-label={`Add task or note for ${iso}`}
+                  className={`group cursor-pointer rounded-xl border p-2 text-left transition hover:border-brand-400 hover:bg-brand-50/20 focus:outline-none focus:ring-2 focus:ring-brand-500/30 ${
                     viewMode === 'day' ? 'min-h-[160px]' : 'min-h-[96px]'
                   } ${
                     isToday
@@ -295,9 +313,15 @@ export function CalendarPage() {
                       : 'border-slate-100 bg-white dark:border-slate-800/80 dark:bg-slate-900/50'
                   } ${viewMode === 'month' && !isCurrentMonth ? 'opacity-45' : ''}`}
                 >
-                  <p className={`mb-1.5 text-xs font-semibold ${isToday ? 'text-brand-600 dark:text-brand-400' : 'text-slate-600 dark:text-slate-300'}`}>
-                    {viewMode === 'day' ? iso : day.getDate()}
-                  </p>
+                  <div className="mb-1.5 flex items-center justify-between gap-1">
+                    <p className={`text-xs font-semibold ${isToday ? 'text-brand-600 dark:text-brand-400' : 'text-slate-600 dark:text-slate-300'}`}>
+                      {viewMode === 'day' ? iso : day.getDate()}
+                    </p>
+                    <span className="inline-flex items-center gap-0.5 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 transition group-hover:bg-brand-100 group-hover:text-brand-700 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-brand-950 dark:group-hover:text-brand-300">
+                      <Plus className="h-3 w-3" />
+                      {viewMode === 'day' && <span>Add</span>}
+                    </span>
+                  </div>
                   <div className="space-y-1">
                     {dayEvents.map((ev) => (
                       <div
@@ -311,7 +335,7 @@ export function CalendarPage() {
                       </div>
                     ))}
                     {viewMode === 'day' && dayEvents.length === 0 && (
-                      <p className="text-xs text-slate-400">No events scheduled for this day.</p>
+                      <p className="text-xs text-slate-400">Tap anywhere here to add a task or note.</p>
                     )}
                   </div>
                 </div>
@@ -439,6 +463,18 @@ export function CalendarPage() {
           )}
         </section>
       </div>
+
+      <QuickDateModal
+        dateIso={selectedDateIso}
+        accessToken={accessToken}
+        categories={categories}
+        goals={goals}
+        onClose={() => setSelectedDateIso('')}
+        onCreated={async (message) => {
+          showToast(message);
+          await loadData();
+        }}
+      />
     </div>
   );
 }
