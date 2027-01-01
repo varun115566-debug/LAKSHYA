@@ -109,26 +109,26 @@ export function LifeChartPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="w-full min-w-0 space-y-4 sm:space-y-5">
       {/* Header & Switcher */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Grid3X3 className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <Grid3X3 className="h-5 w-5 shrink-0 text-brand-600 dark:text-brand-400" />
+            <h2 className="truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
               {chart?.chart_type === 'individual' ? chart.title : 'Master Life Chart'}
             </h2>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             81 visual cells · {chart?.unique_entries_count || 1} / 73 unique entries filled (1 main
             goal · 8 supporting goals · 64 actions).
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <select
             aria-label="Select chart"
-            className="lakshya-input w-auto min-w-[210px] py-2 text-sm"
+            className="lakshya-input w-full py-2 text-sm sm:w-auto sm:min-w-[210px]"
             value={goalId}
             onChange={(e) => handleSwitchChart(e.target.value)}
           >
@@ -140,26 +140,28 @@ export function LifeChartPage() {
             ))}
           </select>
 
-          <button
-            type="button"
-            onClick={() => setZoomMode((prev) => !prev)}
-            className="lakshya-btn-secondary py-2 text-xs"
-          >
-            {zoomMode ? (
-              <>
-                <Maximize2 className="h-3.5 w-3.5" /> Full 9×9 View
-              </>
-            ) : (
-              <>
-                <Minimize2 className="h-3.5 w-3.5" /> Zoom 3×3 Focus
-              </>
-            )}
-          </button>
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <button
+              type="button"
+              onClick={() => setZoomMode((prev) => !prev)}
+              className="lakshya-btn-secondary py-2 text-xs"
+            >
+              {zoomMode ? (
+                <>
+                  <Maximize2 className="h-3.5 w-3.5" /> Full 9×9
+                </>
+              ) : (
+                <>
+                  <Minimize2 className="h-3.5 w-3.5" /> Zoom 3×3
+                </>
+              )}
+            </button>
 
-          <Link to="/goals" className="lakshya-btn-secondary py-2 text-xs">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Goals
-          </Link>
+            <Link to="/goals" className="lakshya-btn-secondary py-2 text-xs">
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Goals
+            </Link>
+          </div>
         </div>
       </div>
 

@@ -27,9 +27,9 @@ def test_pick_top_priority_urgent_task_orders_by_deadline_then_priority():
     assert winner["title"] == "Soon high"
 
     title, body = format_focus_notification(winner, "UTC")
-    assert "LAKSHYA" in title
-    assert "Soon high" in body
-    assert "High" in body
+    assert title == "Soon high"
+    assert "LAKSHYA Focus Reminder" not in title
+    assert "High priority" in body
 
 
 def test_is_in_reminder_window_respects_user_timezone():

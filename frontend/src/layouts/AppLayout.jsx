@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LogOut, Moon, Sun } from 'lucide-react';
+import { LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { NAV_ITEMS } from '../components/navigation/navItems';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +11,7 @@ export function AppLayout() {
   const { workspace, user, signOut } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const location = useLocation();
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   const currentNav = NAV_ITEMS.find((item) => item.to === location.pathname);
   const displayName =
@@ -17,8 +19,12 @@ export function AppLayout() {
   const initials = displayName.slice(0, 2).toUpperCase();
   const todayLabel = formatDisplayDate(new Date(), workspace?.profile?.timezone);
 
+  const mobilePrimary = NAV_ITEMS.filter((item) => item.mobile && item.to !== '/settings');
+  const mobileSecondary = NAV_ITEMS.filter((item) => !item.mobile || item.to === '/settings');
+  const isSecondaryActive = mobileSecondary.some((item) => item.to === location.pathname);
+
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-slate-950">
       {/* Desktop Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex">
         <div className="flex h-16 items-center border-b border-slate-100 px-5 dark:border-slate-800/80">
@@ -77,11 +83,11 @@ export function AppLayout() {
         </div>
       </aside>
 
-      {/* Main Column */}
-      <div className="flex min-h-screen flex-1 flex-col lg:pl-64">
+      {/* Main Column — min-w-0 prevents wide children from pushing mobile viewport into desktop zoom */}
+      <div className="flex min-h-screen w-full min-w-0 flex-1 flex-col lg:pl-64">
         {/* Top Header */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/95 px-3.5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 sm:h-16 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="lg:hidden">
               <BrandLogo />
             </div>
@@ -93,7 +99,7 @@ export function AppLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
@@ -118,20 +124,69 @@ export function AppLayout() {
         </header>
 
         {/* Main Content */}
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-3.5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10">
           <Outlet />
         </main>
       </div>
 
+      {/* Mobile "More" Drawer Sheet (gives 1-tap access to Habits, AI Planner, Calendar, Analytics, Notes, Settings) */}
+      {mobileMoreOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-end bg-slate-950/45 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileMoreOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="More navigation"
+        >
+          <div
+            className="w-full rounded-t-3xl border-t border-slate-200 bg-white px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+            <div className="mb-3 flex items-center justify-between px-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">More</p>
+              <button
+                type="button"
+                onClick={() => setMobileMoreOpen(false)}
+                aria-label="Close menu"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {mobileSecondary.map(({ label, to, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setMobileMoreOpen(false)}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-center text-xs font-medium transition ${
+                      isActive
+                        ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                        : 'border-slate-200/80 bg-slate-50/70 text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-200'
+                    }`
+                  }
+                >
+                  <Icon className="h-5 w-5" />
+                  <span className="truncate">{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200/80 bg-white/95 px-2 py-2 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 lg:hidden">
-        {NAV_ITEMS.filter((item) => item.mobile).map(({ label, to, icon: Icon }) => (
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200/80 bg-white/95 px-1 pb-[calc(0.4rem+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 lg:hidden">
+        {mobilePrimary.map(({ label, to, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
+            onClick={() => setMobileMoreOpen(false)}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-medium transition ${
+              `flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-medium transition ${
                 isActive
                   ? 'text-brand-600 dark:text-brand-400'
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -139,9 +194,21 @@ export function AppLayout() {
             }
           >
             <Icon className="h-5 w-5" />
-            <span>{label}</span>
+            <span className="truncate">{label === 'Life Chart' ? 'Chart' : label === 'Dashboard' ? 'Home' : label}</span>
           </NavLink>
         ))}
+        <button
+          type="button"
+          onClick={() => setMobileMoreOpen((prev) => !prev)}
+          className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-medium transition ${
+            isSecondaryActive || mobileMoreOpen
+              ? 'text-brand-600 dark:text-brand-400'
+              : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+          }`}
+        >
+          <Menu className="h-5 w-5" />
+          <span>More</span>
+        </button>
       </nav>
     </div>
   );

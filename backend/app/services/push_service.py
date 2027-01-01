@@ -16,7 +16,6 @@ from app.core.config import Settings, get_settings
 from app.core.database import SupabaseRestClient
 
 PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
-DAILY_FOCUS_TITLE = "LAKSHYA Focus Reminder"
 
 
 def _safe_tz(name: Optional[str]) -> ZoneInfo:
@@ -68,14 +67,18 @@ def format_focus_notification(
     task: Optional[Dict[str, Any]],
     tz_name: Optional[str] = "UTC",
 ) -> Tuple[str, str]:
-    """Build a crisp, motivating push title and body for the user's top task."""
+    """Build push title and body with the TASK TITLE as the bold headline.
+
+    Mobile/desktop OSes always render `title` in bold and `body` in regular weight,
+    so placing the task title directly in `title` highlights what needs completion.
+    """
     if not task:
         return (
-            DAILY_FOCUS_TITLE,
-            "You're all caught up! Open LAKSHYA to plan your next priority.",
+            "All caught up for now",
+            "Open LAKSHYA to plan your next priority.",
         )
 
-    title = str(task.get("title") or "Untitled task").strip()
+    task_title = str(task.get("title") or "Untitled task").strip()
     priority = str(task.get("priority") or "medium").capitalize()
     due_dt = _parse_iso_dt(task.get("due_at"))
 
@@ -85,11 +88,11 @@ def format_focus_notification(
         due_str = local_due.strftime("%b %d, %I:%M %p").replace(" 0", " ")
         now_local = datetime.now(timezone.utc).astimezone(tz)
         prefix = "Overdue" if local_due < now_local else "Due"
-        body = f'Top task: "{title}" ({priority} · {prefix} {due_str})'
+        body = f"{priority} priority · {prefix} {due_str}"
     else:
-        body = f'Top task: "{title}" ({priority} priority · no deadline)'
+        body = f"{priority} priority · No deadline"
 
-    return (DAILY_FOCUS_TITLE, body)
+    return (task_title, body)
 
 
 def is_in_reminder_window(
@@ -272,7 +275,8 @@ async def dispatch_scheduled_pushes_for_all_users(
                 "notification_logs",
                 params={
                     "user_id": f"eq.{user_id}",
-                    "title": f"eq.{DAILY_FOCUS_TITLE}",
+                    "channel": "eq.push",
+                    "reminder_id": "is.null",
                     "sent_at": f"gte.{local_today_start_pg}",
                     "select": "id",
                 },

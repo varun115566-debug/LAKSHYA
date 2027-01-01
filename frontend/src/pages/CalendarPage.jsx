@@ -35,7 +35,9 @@ function toIsoDate(d) {
 
 export function CalendarPage() {
   const { accessToken } = useAuth();
-  const [viewMode, setViewMode] = useState('month'); // day | week | month
+  const [viewMode, setViewMode] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 'day' : 'month',
+  ); // day | week | month
   const [anchorDate, setAnchorDate] = useState(() => new Date());
 
   const [events, setEvents] = useState([]);
@@ -260,7 +262,7 @@ export function CalendarPage() {
       {loading ? (
         <LoadingSpinner label="Loading schedule..." />
       ) : (
-        <div className="lakshya-card overflow-x-auto p-3 sm:p-4">
+        <div className="lakshya-card w-full max-w-full overflow-x-auto p-3 sm:p-4">
           {viewMode !== 'day' && (
             <div className="mb-2 grid min-w-[640px] grid-cols-7 text-center text-[11px] font-semibold uppercase text-slate-400">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (

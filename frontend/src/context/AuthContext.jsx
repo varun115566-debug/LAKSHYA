@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from '../services/apiClient';
 import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
+import { silentSyncPushSubscription } from '../utils/pushNotifications';
 import { useTheme } from './ThemeContext';
 
 const AuthContext = createContext(null);
@@ -29,6 +30,11 @@ export function AuthProvider({ children }) {
         setApiOnline(true);
         if (data?.preferences?.theme) {
           setThemeMode(data.preferences.theme);
+        }
+        // Automatically keep this device's push subscription synced to the account
+        // whenever notification permission is already granted (no repeated enabling!).
+        if (data?.preferences?.push_notifications) {
+          silentSyncPushSubscription(activeSession.access_token).catch(() => {});
         }
         return data;
       } catch (err) {

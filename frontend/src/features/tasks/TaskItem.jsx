@@ -106,14 +106,14 @@ export function TaskItem({
       </div>
 
       {/* Controls */}
-      <div className="flex shrink-0 items-center gap-2 pl-8 sm:pl-0">
+      <div className="flex flex-wrap items-center gap-2 pl-8 sm:shrink-0 sm:flex-nowrap sm:pl-0">
         {onStatusChange && (
           <select
             aria-label={`Change status for ${task.title}`}
             value={task.status}
             disabled={busy}
             onChange={(e) => onStatusChange(task, e.target.value)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:flex-none sm:px-2 sm:py-1"
           >
             {TASK_STATUSES.map((s) => (
               <option key={s.value} value={s.value}>
@@ -129,7 +129,7 @@ export function TaskItem({
             disabled={busy}
             onClick={() => onEdit(task)}
             aria-label={`Edit ${task.title}`}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 sm:h-8 sm:w-8"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -141,7 +141,7 @@ export function TaskItem({
             disabled={busy}
             onClick={() => onDelete(task)}
             aria-label={`Delete ${task.title}`}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 sm:h-8 sm:w-8"
           >
             <Trash2 className="h-4 w-4" />
           </button>

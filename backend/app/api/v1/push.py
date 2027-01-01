@@ -12,7 +12,6 @@ from app.middleware.auth import AuthenticatedUser, get_current_user
 from app.repositories.task_repository import TaskRepository
 from app.repositories.user_repository import UserRepository
 from app.services.push_service import (
-    DAILY_FOCUS_TITLE,
     _safe_tz,
     dispatch_scheduled_pushes_for_all_users,
     format_focus_notification,
@@ -60,7 +59,8 @@ async def get_my_push_status(
         "notification_logs",
         params={
             "user_id": f"eq.{current_user.id}",
-            "title": f"eq.{DAILY_FOCUS_TITLE}",
+            "channel": "eq.push",
+            "reminder_id": "is.null",
             "sent_at": f"gte.{local_today_start_pg}",
             "select": "id,sent_at",
         },

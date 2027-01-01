@@ -220,26 +220,26 @@ export function TasksPage() {
   const emptyMeta = EMPTY_COPY[view] || EMPTY_COPY.all;
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
             Tasks
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             Organize daily actions, deadlines, priorities, and categories ({timezone}).
           </p>
         </div>
 
-        <button type="button" onClick={openNewModal} className="lakshya-btn-primary self-start sm:self-auto">
+        <button type="button" onClick={openNewModal} className="lakshya-btn-primary w-full sm:w-auto">
           <Plus className="h-4 w-4" />
           New task
         </button>
       </div>
 
       {/* View Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="-mx-3.5 flex gap-2 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:px-0">
         {TASK_VIEWS.map((tab) => {
           const active = view === tab.id;
           const count = counts[tab.id] ?? 0;

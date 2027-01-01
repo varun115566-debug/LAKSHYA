@@ -20,6 +20,27 @@ export function isWebPushSupported() {
   );
 }
 
+async function ensureAndRegisterSubscription(accessToken, vapidPublicKey) {
+  const registration = await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+    });
+  }
+
+  await api.registerDeviceToken(accessToken, {
+    token: JSON.stringify(subscription),
+    platform: 'web',
+    device_name: navigator.userAgent.slice(0, 100),
+  });
+
+  return subscription;
+}
+
 export async function subscribeDeviceForPush(accessToken) {
   if (!isWebPushSupported()) {
     throw new Error(
@@ -39,22 +60,20 @@ export async function subscribeDeviceForPush(accessToken) {
     throw new Error('Notification permission was denied. Enable it in your browser/phone settings.');
   }
 
-  const registration = await navigator.serviceWorker.register('/sw.js');
-  await navigator.serviceWorker.ready;
+  return ensureAndRegisterSubscription(accessToken, config.vapid_public_key);
+}
 
-  let subscription = await registration.pushManager.getSubscription();
-  if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(config.vapid_public_key),
-    });
-  }
+/**
+ * Silently ensures this device's push subscription stays linked to the signed-in account
+ * whenever the user has already granted browser notification permission.
+ */
+export async function silentSyncPushSubscription(accessToken) {
+  if (!accessToken || !isWebPushSupported()) return false;
+  if (Notification.permission !== 'granted') return false;
 
-  await api.registerDeviceToken(accessToken, {
-    token: JSON.stringify(subscription),
-    platform: 'web',
-    device_name: navigator.userAgent.slice(0, 100),
-  });
+  const config = await api.getPushConfig();
+  if (!config?.configured || !config?.vapid_public_key) return false;
 
-  return subscription;
+  await ensureAndRegisterSubscription(accessToken, config.vapid_public_key);
+  return true;
 }

@@ -36,8 +36,8 @@ export function MandalaChart({
 
   const renderCenterBlock = (large = false) => (
     <div
-      className={`grid grid-cols-3 gap-1.5 rounded-2xl border-2 border-brand-500/50 bg-brand-50/40 p-1.5 dark:border-brand-500/40 dark:bg-brand-950/20 ${
-        large ? 'gap-2.5 p-3' : ''
+      className={`grid w-full grid-cols-3 rounded-2xl border-2 border-brand-500/50 bg-brand-50/40 dark:border-brand-500/40 dark:bg-brand-950/20 ${
+        large ? 'gap-2 p-2 sm:gap-2.5 sm:p-3' : 'gap-1.5 p-1.5'
       }`}
     >
       {GRID_ORDER.map((slot) => {
@@ -47,18 +47,18 @@ export function MandalaChart({
               key="main-center"
               type="button"
               onClick={() => onSelectCenter(chart)}
-              className={`flex flex-col items-center justify-center rounded-xl bg-brand-600 p-2 text-center text-white shadow-sm transition hover:bg-brand-700 ${
-                large ? 'min-h-[112px] p-4' : 'min-h-[64px]'
+              className={`flex min-w-0 flex-col items-center justify-center rounded-xl bg-brand-600 text-center text-white shadow-sm transition hover:bg-brand-700 ${
+                large ? 'aspect-square min-h-[88px] p-2 sm:min-h-[112px] sm:p-4' : 'min-h-[64px] p-2'
               }`}
             >
               <span
-                className={`line-clamp-3 font-bold leading-tight ${
-                  large ? 'text-sm sm:text-base' : 'text-[10px] sm:text-[11px]'
+                className={`line-clamp-3 break-words font-bold leading-tight ${
+                  large ? 'text-xs sm:text-base' : 'text-[10px] sm:text-[11px]'
                 }`}
               >
                 {chart.center_label || chart.title}
               </span>
-              <span className={`mt-1 font-semibold opacity-90 ${large ? 'text-xs' : 'text-[9px]'}`}>
+              <span className={`mt-1 font-semibold opacity-90 ${large ? 'text-[11px] sm:text-xs' : 'text-[9px]'}`}>
                 {Number(chart.progress_pct || 0)}%
               </span>
             </button>
@@ -72,8 +72,8 @@ export function MandalaChart({
             key={`overview-sg-${slot}`}
             type="button"
             onClick={() => (large && subgoal ? onFocusBlock(slot) : onSelectSubgoal(slot, subgoal))}
-            className={`group relative flex flex-col items-center justify-center rounded-xl border p-1.5 text-center transition hover:shadow-sm ${
-              large ? 'min-h-[112px] p-3' : 'min-h-[64px]'
+            className={`group relative flex min-w-0 flex-col items-center justify-center rounded-xl border text-center transition hover:shadow-sm ${
+              large ? 'aspect-square min-h-[88px] p-1.5 sm:min-h-[112px] sm:p-3' : 'min-h-[64px] p-1.5'
             } ${
               subgoal
                 ? PILLAR_STYLES[slot]
@@ -81,8 +81,8 @@ export function MandalaChart({
             }`}
           >
             <span
-              className={`line-clamp-2 font-semibold leading-tight ${
-                large ? 'text-xs sm:text-sm' : 'text-[9.5px] sm:text-[10px]'
+              className={`line-clamp-2 break-words font-semibold leading-tight ${
+                large ? 'text-[11px] sm:text-sm' : 'text-[9.5px] sm:text-[10px]'
               }`}
             >
               {subgoal ? subgoal.title : `+ Pillar ${slot}`}
@@ -95,7 +95,7 @@ export function MandalaChart({
                     style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
                   />
                 </div>
-                <span className={`mt-0.5 block font-semibold opacity-80 ${large ? 'text-[11px]' : 'text-[8.5px]'}`}>
+                <span className={`mt-0.5 block font-semibold opacity-80 ${large ? 'text-[10px] sm:text-[11px]' : 'text-[8.5px]'}`}>
                   {progress}%
                 </span>
               </div>
@@ -116,8 +116,8 @@ export function MandalaChart({
     return (
       <div
         key={`block-${blockPos}`}
-        className={`grid grid-cols-3 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${
-          large ? 'gap-2.5 p-3' : ''
+        className={`grid w-full grid-cols-3 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 ${
+          large ? 'gap-2 p-2 sm:gap-2.5 sm:p-3' : 'gap-1 p-1.5'
         }`}
       >
         {GRID_ORDER.map((slot) => {
@@ -127,8 +127,8 @@ export function MandalaChart({
                 key={`block-${blockPos}-center`}
                 type="button"
                 onClick={() => onSelectSubgoal(blockPos, subgoal)}
-                className={`flex flex-col items-center justify-center rounded-xl border p-1.5 text-center transition hover:brightness-95 ${
-                  large ? 'min-h-[112px] p-3' : 'min-h-[64px]'
+                className={`flex min-w-0 flex-col items-center justify-center rounded-xl border text-center transition hover:brightness-95 ${
+                  large ? 'aspect-square min-h-[88px] p-1.5 sm:min-h-[112px] sm:p-3' : 'min-h-[64px] p-1.5'
                 } ${
                   subgoal
                     ? pillarTone
@@ -136,14 +136,14 @@ export function MandalaChart({
                 }`}
               >
                 <span
-                  className={`line-clamp-2 font-bold leading-tight ${
-                    large ? 'text-xs sm:text-sm' : 'text-[9.5px] sm:text-[10px]'
+                  className={`line-clamp-2 break-words font-bold leading-tight ${
+                    large ? 'text-[11px] sm:text-sm' : 'text-[9.5px] sm:text-[10px]'
                   }`}
                 >
                   {subgoal ? subgoal.title : `Pillar ${blockPos}`}
                 </span>
                 {subgoal && (
-                  <span className={`mt-1 font-semibold opacity-80 ${large ? 'text-xs' : 'text-[8.5px]'}`}>
+                  <span className={`mt-1 font-semibold opacity-80 ${large ? 'text-[10px] sm:text-xs' : 'text-[8.5px]'}`}>
                     {Number(subgoal.progress_pct || 0)}%
                   </span>
                 )}
@@ -165,8 +165,8 @@ export function MandalaChart({
                   onSelectAction(subgoal, slot, action);
                 }
               }}
-              className={`relative flex flex-col items-center justify-center rounded-xl border p-1 text-center transition ${
-                large ? 'min-h-[112px] p-3' : 'min-h-[64px]'
+              className={`relative flex min-w-0 flex-col items-center justify-center rounded-xl border text-center transition ${
+                large ? 'aspect-square min-h-[88px] p-1.5 sm:min-h-[112px] sm:p-3' : 'min-h-[64px] p-1'
               } ${
                 action
                   ? done
@@ -178,20 +178,20 @@ export function MandalaChart({
               {action ? (
                 <>
                   <span
-                    className={`line-clamp-3 font-medium leading-tight ${
+                    className={`line-clamp-3 break-words font-medium leading-tight ${
                       done ? 'line-through decoration-emerald-600/60 opacity-85' : ''
-                    } ${large ? 'text-xs sm:text-sm' : 'text-[9px]'}`}
+                    } ${large ? 'text-[10.5px] sm:text-sm' : 'text-[9px]'}`}
                   >
                     {action.title}
                   </span>
                   <div className="mt-1 flex items-center gap-1 opacity-75">
-                    {done && <Check className={large ? 'h-3.5 w-3.5 text-emerald-600' : 'h-2.5 w-2.5 text-emerald-600'} />}
+                    {done && <Check className={large ? 'h-3 w-3 text-emerald-600 sm:h-3.5 sm:w-3.5' : 'h-2.5 w-2.5 text-emerald-600'} />}
                     {action.action_type === 'recurring' && (
-                      <Repeat className={large ? 'h-3 w-3' : 'h-2 w-2'} title="Recurring action" />
+                      <Repeat className={large ? 'h-2.5 w-2.5 sm:h-3 sm:w-3' : 'h-2 w-2'} title="Recurring action" />
                     )}
                     {action.linked_task_count > 0 && (
                       <span className="inline-flex items-center gap-0.5 text-[8.5px] font-semibold">
-                        <Link2 className={large ? 'h-3 w-3' : 'h-2 w-2'} />
+                        <Link2 className={large ? 'h-2.5 w-2.5 sm:h-3 sm:w-3' : 'h-2 w-2'} />
                         {large ? action.linked_task_count : ''}
                       </span>
                     )}
@@ -217,10 +217,10 @@ export function MandalaChart({
     return renderActionBlock(focusedBlock, true);
   }
 
-  // Full 9×9 Mandala Matrix (81 visual cells rendered dynamically from 73 unique records)
+  // Full 9×9 Mandala Matrix (contained horizontal scroll so mobile viewport stays mobile-scaled!)
   return (
-    <div className="overflow-x-auto pb-2">
-      <div className="grid min-w-[820px] grid-cols-3 gap-2.5">
+    <div className="w-full max-w-full overflow-x-auto pb-2">
+      <div className="grid min-w-[780px] grid-cols-3 gap-2.5">
         {GRID_ORDER.map((blockSlot) =>
           blockSlot === 'center' ? renderCenterBlock(false) : renderActionBlock(blockSlot, false),
         )}

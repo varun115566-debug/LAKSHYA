@@ -2,8 +2,8 @@
 
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'LAKSHYA Focus Reminder',
-    body: 'Open LAKSHYA to check your top-priority task.',
+    title: 'Your top task',
+    body: 'Open LAKSHYA to check your priorities.',
     url: '/tasks',
   };
 

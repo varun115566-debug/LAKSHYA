@@ -336,34 +336,39 @@ export function SettingsPage() {
       <section className="lakshya-card space-y-3 p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <BellRing className="h-4 w-4 text-brand-600 dark:text-brand-400" />
               <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                 Smart Daily Push Notification
               </h3>
+              {pushInfo?.push_enabled && pushInfo?.active_devices > 0 && (
+                <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                  Saved on Account
+                </span>
+              )}
             </div>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Every day at your chosen reminder time (<strong>{dailyReminderTime}</strong> in{' '}
               <strong>{timezone}</strong>), LAKSHYA sends you a free push notification with your{' '}
-              <strong>highest-priority task with the shortest deadline</strong>.
+              <strong>highest-priority task with the shortest deadline</strong> highlighted in bold.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <button
               type="button"
               disabled={pushBusy || !isWebPushSupported()}
               onClick={handleEnablePush}
-              className="lakshya-btn-primary py-2 text-xs"
+              className="lakshya-btn-primary w-full py-2 text-xs sm:w-auto"
             >
               <BellRing className="h-3.5 w-3.5" />
-              Enable on This Device
+              {pushInfo?.active_devices > 0 ? 'Notifications Enabled (Re-sync)' : 'Enable on This Device'}
             </button>
             <button
               type="button"
               disabled={pushBusy || !isWebPushSupported()}
               onClick={handleTestPush}
-              className="lakshya-btn-secondary py-2 text-xs"
+              className="lakshya-btn-secondary w-full py-2 text-xs sm:w-auto"
             >
               <Send className="h-3.5 w-3.5" />
               Send Test (Top Task)
